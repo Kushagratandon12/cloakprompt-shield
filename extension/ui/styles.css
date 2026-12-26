@@ -1,0 +1,305 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0b0f19;
+  color: #e2e8f0;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .shield-settings-shell {
+    @apply flex min-h-screen;
+  }
+
+  .shield-sidebar {
+    @apply fixed inset-y-0 left-0 flex w-60 flex-col border-r border-app-cardBorder bg-app-sidebar px-3 py-5;
+  }
+
+  .shield-nav-item {
+    @apply relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm text-slate-400 outline-none transition-colors duration-150;
+    @apply focus-visible:ring-1 focus-visible:ring-blue-500/50;
+  }
+
+  .shield-nav-item:not([aria-current="page"]):hover {
+    @apply bg-white/[0.04] text-slate-200;
+  }
+
+  .shield-nav-item[aria-current="page"] {
+    @apply bg-app-navActive font-medium text-white;
+  }
+
+  .shield-nav-item[aria-current="page"]::before {
+    @apply absolute inset-y-2 left-0 w-[2px] rounded-r-full bg-semantic-blue content-[''];
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+  }
+
+  .shield-main {
+    @apply ml-60 flex-1 p-8;
+  }
+
+  .shield-main-inner {
+    @apply mx-auto max-w-4xl space-y-5;
+  }
+
+  .shield-popup {
+    @apply box-border w-full min-w-[360px] max-w-[360px] bg-app-bg p-4 text-slate-100;
+  }
+
+  .cps-surface-popup,
+  .cps-surface-popup #root {
+    @apply m-0 box-border min-h-[320px] w-[360px] max-w-[360px] overflow-x-hidden bg-app-bg;
+  }
+
+  .cps-surface-options,
+  .cps-surface-options #root {
+    @apply min-h-screen w-full bg-app-bg;
+  }
+
+  .shield-eyebrow {
+    @apply text-[10px] font-semibold uppercase tracking-[0.2em] text-semantic-muted;
+  }
+
+  .shield-surface {
+    @apply rounded-xl border border-white/[0.06] bg-app-card;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
+  }
+
+  .shield-card {
+    @apply shield-surface p-5;
+  }
+
+  .shield-card-title {
+    @apply text-sm font-semibold text-slate-100;
+  }
+
+  .shield-stat-card {
+    @apply shield-surface p-4;
+  }
+
+  .shield-stat-value {
+    @apply font-mono text-3xl font-semibold tabular-nums tracking-tight text-slate-50;
+  }
+
+  .shield-btn {
+    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .shield-btn-sm {
+    @apply h-8 px-2.5 text-xs;
+  }
+
+  .shield-btn-primary {
+    @apply bg-semantic-blue text-white hover:bg-blue-500;
+  }
+
+  .shield-btn-secondary {
+    @apply border border-slate-600/70 bg-transparent text-slate-200 hover:border-slate-500 hover:bg-white/[0.04];
+  }
+
+  .shield-btn-ghost {
+    @apply bg-transparent text-semantic-muted hover:text-slate-200;
+  }
+
+  .shield-btn-emerald {
+    @apply border border-blue-500/30 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20;
+  }
+
+  .shield-btn-amber {
+    @apply border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20;
+  }
+
+  .shield-btn-danger {
+    @apply border border-amber-500/30 bg-transparent text-amber-400 hover:bg-amber-500/10;
+  }
+
+  .shield-input {
+    @apply h-10 w-full rounded-lg border border-app-inputBorder bg-app-input px-3 text-sm text-slate-100 outline-none;
+    @apply placeholder:text-slate-500 focus:border-semantic-blue focus:ring-1 focus:ring-blue-500/40;
+  }
+
+  .shield-select {
+    @apply cursor-pointer appearance-none pl-3.5 pr-10 transition-colors hover:border-slate-500;
+  }
+
+  .shield-select-chevron {
+    @apply pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-transform duration-200;
+  }
+
+  .shield-select-wrap:hover .shield-select-chevron {
+    @apply text-slate-200;
+  }
+
+  .shield-select-wrap:focus-within .shield-select-chevron {
+    @apply rotate-180 text-semantic-blue;
+  }
+
+  .shield-input-mono {
+    @apply font-mono text-xs;
+  }
+
+  .shield-field-label {
+    @apply text-sm font-medium text-slate-200;
+  }
+
+  .shield-helper {
+    @apply text-xs text-semantic-muted;
+  }
+
+  .shield-pill {
+    @apply inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium;
+  }
+
+  .shield-pill-protected {
+    @apply border-blue-500/40 text-semantic-blue;
+  }
+
+  .shield-pill-paused {
+    @apply border-amber-800/80 text-semantic-amber;
+  }
+
+  .shield-pill-local {
+    @apply border-app-inputBorder bg-app-input text-semantic-muted;
+  }
+
+  .shield-pulse-dot {
+    @apply h-1.5 w-1.5 rounded-full bg-semantic-blue;
+    animation: shield-pulse 1.8s ease-in-out infinite;
+  }
+
+  .shield-pill-paused .shield-pulse-dot {
+    @apply bg-semantic-amber;
+    animation: none;
+  }
+
+  .shield-icon-glow {
+    @apply text-semantic-blue drop-shadow-[0_0_8px_rgba(59,130,246,0.45)];
+  }
+
+  .shield-brand-glow {
+    filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.55));
+  }
+
+  .shield-toggle {
+    @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-app-inputBorder bg-app-input transition-colors;
+  }
+
+  .shield-toggle[data-on="true"] {
+    @apply border-blue-600/50 bg-blue-950/50;
+  }
+
+  .shield-toggle-knob {
+    @apply ml-0.5 h-4 w-4 rounded-full bg-slate-400 transition-transform;
+  }
+
+  .shield-toggle[data-on="true"] .shield-toggle-knob {
+    @apply translate-x-5 bg-semantic-blue;
+  }
+
+  .shield-platform-row {
+    @apply flex items-center gap-3 rounded-lg border border-white/[0.06] bg-app-card px-3 py-2.5 transition-colors;
+  }
+
+  .shield-platform-row[data-active-tab="true"] {
+    @apply border-blue-500/30 bg-blue-500/[0.06];
+  }
+
+  .shield-category-group-title {
+    @apply mb-2 text-xs font-semibold uppercase tracking-wide text-semantic-muted;
+  }
+
+  .shield-toggle-row {
+    @apply flex items-center justify-between gap-3 rounded-lg border border-app-cardBorder/80 bg-app-input/30 px-3 py-2.5 text-sm;
+  }
+
+  .shield-chip {
+    @apply inline-flex items-center gap-2 rounded-lg border border-app-inputBorder bg-app-input px-2.5 py-1 font-mono text-xs text-slate-200;
+  }
+
+  .shield-badge-amber {
+    @apply inline-block whitespace-nowrap rounded-md border border-amber-700/50 bg-amber-950/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300;
+  }
+
+  .shield-badge-indigo {
+    @apply inline-block whitespace-nowrap rounded-md border border-indigo-700/50 bg-indigo-950/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-300;
+  }
+
+  .shield-badge-slate {
+    @apply inline-block whitespace-nowrap rounded-md border border-slate-600/50 bg-slate-900/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300;
+  }
+
+  .shield-save-bar {
+    @apply fixed bottom-0 left-60 right-0 z-10 flex items-center justify-end gap-3 border-t border-app-cardBorder bg-app-sidebar/95 px-8 py-3 backdrop-blur-sm;
+  }
+
+  .shield-stat-strip {
+    @apply grid grid-cols-2 gap-3 xl:grid-cols-4;
+  }
+
+  .shield-stat-tile {
+    @apply shield-surface relative flex flex-col gap-1 p-4;
+  }
+
+  .shield-icon-badge {
+    @apply flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-slate-400;
+  }
+
+  .shield-stat-caption {
+    @apply text-xs tabular-nums text-slate-400;
+  }
+
+  .shield-activity-row {
+    @apply grid grid-cols-[7rem_4.5rem_minmax(0,1fr)_6.5rem] items-center gap-3 border-b border-app-cardBorder/70 py-2.5 text-xs last:border-b-0;
+  }
+
+  .shield-text-btn {
+    @apply border-0 bg-transparent p-0 text-sm font-medium text-semantic-blue underline-offset-2 hover:underline;
+  }
+
+  .shield-rules-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .shield-rules-table th {
+    @apply border-b border-app-cardBorder pb-2 text-xs font-semibold uppercase tracking-wide text-semantic-muted;
+  }
+
+  .shield-rules-table td {
+    @apply border-b border-app-cardBorder/60 py-2 pr-2 align-top;
+  }
+
+  .shield-progress-track {
+    @apply h-2 overflow-hidden rounded-full bg-white/[0.06];
+  }
+
+  .shield-progress-fill {
+    @apply h-full min-w-[6px] rounded-full bg-gradient-to-r from-[#3B82F6] to-[#6366F1] transition-[width] duration-500;
+  }
+}
+
+@keyframes shield-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+}

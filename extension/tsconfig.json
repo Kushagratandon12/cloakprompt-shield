@@ -1,0 +1,21 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "jsx": "react-jsx",
+    "noEmit": true
+  },
+  "include": [
+    "./**/*.ts",
+    "./**/*.tsx",
+    "./manifest.json"
+  ],
+  "references": [
+    { "path": "../shared" },
+    { "path": "../packages/detection-engine" },
+    { "path": "../packages/redaction-engine" },
+    { "path": "../packages/restoration-engine" },
+    { "path": "../packages/policy-engine" }
+  ]
+}

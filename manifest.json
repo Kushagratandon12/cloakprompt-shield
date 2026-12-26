@@ -1,0 +1,3 @@
+{
+  "note": "Build source manifest lives at extension/manifest.json (used by Vite + CRX). This file documents the shipped MV3 layout."
+}

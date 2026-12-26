@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./shared" },
+    { "path": "./packages/detection-engine" },
+    { "path": "./packages/redaction-engine" },
+    { "path": "./packages/restoration-engine" },
+    { "path": "./packages/policy-engine" },
+    { "path": "./extension" }
+  ]
+}
