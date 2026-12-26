@@ -21,6 +21,7 @@ import { OverviewSection } from "./sections/OverviewSection";
 import { ProfileSection } from "./sections/ProfileSection";
 import { ProtectionSection } from "./sections/ProtectionSection";
 import { RetentionSection } from "./sections/RetentionSection";
+import { SidebarNav } from "./SidebarNav";
 
 type TabId = "overview" | "protection" | "rules" | "retention" | "profile";
 
@@ -49,7 +50,10 @@ export function OptionsApp() {
   const [tab, setTabState] = useState<TabId>(tabFromHash);
   const setTab = (id: TabId) => {
     window.history.replaceState(null, "", `#${id}`);
-    setTabState(id);
+    setTabState((prev) => {
+      if (prev !== id) window.scrollTo({ top: 0 });
+      return id;
+    });
   };
   useEffect(() => {
     if (window.location.hash.length > 1) return;
@@ -104,20 +108,7 @@ export function OptionsApp() {
         </div>
 
         <p className="shield-eyebrow mb-2 px-3">Settings</p>
-        <nav className="flex flex-col gap-0.5">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className="shield-nav-item"
-              aria-current={tab === t.id ? "page" : undefined}
-              onClick={() => setTab(t.id)}
-            >
-              <t.icon size={16} strokeWidth={1.75} aria-hidden />
-              {t.label}
-            </button>
-          ))}
-        </nav>
+        <SidebarNav tabs={TABS} active={tab} onSelect={setTab} />
 
         <div className="shield-sidebar-footer mt-auto flex items-center gap-2 px-2 pt-4 text-xs">
           <Lock size={13} strokeWidth={2} aria-hidden />
@@ -129,7 +120,7 @@ export function OptionsApp() {
       </aside>
 
       <main className={`shield-main ${dirty || toast ? "pb-28" : ""}`}>
-        <div className="shield-main-inner">
+        <div key={tab} className="shield-main-inner shield-page-enter">
           {tab === "overview" ? <OverviewSection settings={settings} /> : null}
           {tab === "protection" ? <ProtectionSection {...props} /> : null}
           {tab === "rules" ? <CustomRulesSection {...props} /> : null}
