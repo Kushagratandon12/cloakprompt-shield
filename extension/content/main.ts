@@ -184,8 +184,14 @@ function blockEvent(event: Event): void {
   event.stopImmediatePropagation?.();
 }
 
+const WARNING_ID = "cloakprompt-shield-warning";
+
+function dismissInterceptionWarning(): void {
+  document.getElementById(WARNING_ID)?.remove();
+}
+
 function showInterceptionWarning(): void {
-  const id = "cloakprompt-shield-warning";
+  const id = WARNING_ID;
   if (document.getElementById(id)) return;
   const el = document.createElement("div");
   el.id = id;
@@ -200,6 +206,8 @@ function showInterceptionWarning(): void {
 function attachHandlers(adapter: PlatformAdapter, session: ComposeSession): void {
   const surface = adapter.findPromptSurface();
   if (!surface) return;
+
+  dismissInterceptionWarning();
 
   if (!liveRedactAttached.has(surface.element)) {
     liveRedactAttached.add(surface.element);
@@ -287,8 +295,11 @@ function bootstrap(): void {
 
     const session = createComposeSession();
     attachHandlers(adapter, session);
-    if (!adapter.findPromptSurface()) showInterceptionWarning();
     observeResponses();
+
+    window.setTimeout(() => {
+      if (!adapter.findPromptSurface()) showInterceptionWarning();
+    }, 6000);
 
     let attachTimer: ReturnType<typeof setTimeout> | undefined;
     const domObserver = new MutationObserver(() => {

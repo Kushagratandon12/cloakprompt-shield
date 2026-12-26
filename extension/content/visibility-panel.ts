@@ -117,11 +117,16 @@ function buildCard(
 
   const masked = el("div", "cps-masked");
   const showingPreview = previewOpen.has(placeholder);
-  masked.append(
+  const valueRow = el("div", "cps-masked-value");
+  valueRow.append(
     document.createTextNode("Original value: "),
     code(showingPreview ? entry.value : maskValue(entry.value, 3)),
-    document.createTextNode(" 🔒 "),
+    document.createTextNode(" "),
   );
+  const lock = el("span", "cps-lock");
+  lock.textContent = "🔒";
+  valueRow.appendChild(lock);
+  masked.appendChild(valueRow);
   const previewToggle = el("button", "cps-link-btn");
   previewToggle.type = "button";
   previewToggle.textContent = showingPreview ? "Hide" : "Show";
@@ -177,12 +182,19 @@ function mountShell(): {
   const modal = el("div", "cps-restore-modal");
 
   const header = el("div", "cps-restore-header");
-  header.innerHTML = `
-    <div>
-      <p class="cps-restore-eyebrow">🛡 CloakPrompt Shield</p>
-      <h2 class="cps-restore-title">Restore redacted items</h2>
-    </div>
-  `;
+  const headerText = el("div", "cps-restore-header-text");
+  const brandRow = el("div", "cps-restore-brand-row");
+  const brand = document.createElement("img");
+  brand.className = "cps-restore-brand";
+  brand.src = chrome.runtime.getURL("icons/icon-48.png");
+  brand.alt = "";
+  const eyebrow = el("p", "cps-restore-eyebrow");
+  eyebrow.textContent = "CloakPrompt Shield";
+  const title = el("h2", "cps-restore-title");
+  title.textContent = "Restore redacted items";
+  brandRow.append(brand, eyebrow);
+  headerText.append(brandRow, title);
+  header.appendChild(headerText);
   const closeBtn = el("button", "cps-restore-close");
   closeBtn.type = "button";
   closeBtn.setAttribute("aria-label", "Close");
@@ -219,7 +231,9 @@ function mountShell(): {
   const showAllBtn = document.createElement("button");
   showAllBtn.type = "button";
   showAllBtn.className = "cps-btn-all";
-  footer.append(cancelBtn, hideAllBtn, showAllBtn);
+  const footerActions = el("div", "cps-restore-footer-actions");
+  footerActions.append(hideAllBtn, showAllBtn);
+  footer.append(cancelBtn, footerActions);
 
   body.append(listHost, quick);
   modal.append(header, body, footer);

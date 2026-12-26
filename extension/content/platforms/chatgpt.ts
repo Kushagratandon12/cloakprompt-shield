@@ -1,4 +1,4 @@
-import { isLikelyComposer } from "../prompt-surface";
+import { findBestComposer } from "../prompt-surface";
 import { readPlainText, writePlainText } from "../surface-text";
 import type { PlatformAdapter, PromptSurface } from "./types";
 
@@ -10,7 +10,7 @@ function asPromptSurface(el: HTMLElement): PromptSurface | null {
       setText: (v) => writePlainText(el, v),
     };
   }
-  if (el.isContentEditable) {
+  if (el.isContentEditable || el.getAttribute("role") === "textbox") {
     return {
       element: el,
       getText: () => readPlainText(el),
@@ -22,15 +22,23 @@ function asPromptSurface(el: HTMLElement): PromptSurface | null {
 
 const PROMPT_SELECTORS = [
   "#prompt-textarea",
+  "#mobile-composer-prompt",
+  '[data-testid="prompt-textarea"]',
   '[data-testid="composer-text-input"]',
   'div[contenteditable="true"]#prompt-textarea',
   'div.ProseMirror[contenteditable="true"]',
   'div[contenteditable="true"][data-placeholder]',
+  'textarea[aria-label*="Chat with ChatGPT"]',
+  'textarea[aria-label*="Message"]',
+  'textarea[placeholder*="Ask ChatGPT"]',
   'textarea[data-id="root"]',
+  "form textarea",
 ];
 
 const SEND_SELECTORS = [
   'button[data-testid="send-button"]',
+  'button[aria-label="Send message"]',
+  'button[aria-label*="Send message"]',
   'button[aria-label*="Send"]',
   'button[aria-label*="send"]',
   'form button[type="submit"]',
@@ -39,13 +47,9 @@ const SEND_SELECTORS = [
 export const chatgptAdapter: PlatformAdapter = {
   id: "chatgpt",
   findPromptSurface(root = document) {
-    for (const selector of PROMPT_SELECTORS) {
-      const el = root.querySelector<HTMLElement>(selector);
-      if (!el || !isLikelyComposer(el)) continue;
-      const surface = asPromptSurface(el);
-      if (surface) return surface;
-    }
-    return null;
+    const el = findBestComposer(root, PROMPT_SELECTORS);
+    if (!el) return null;
+    return asPromptSurface(el);
   },
   findSendControls(root = document) {
     const found: HTMLElement[] = [];

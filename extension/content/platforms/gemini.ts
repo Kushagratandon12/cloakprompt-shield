@@ -1,4 +1,4 @@
-import { isLikelyComposer } from "../prompt-surface";
+import { findBestComposer } from "../prompt-surface";
 import { readPlainText, writePlainText } from "../surface-text";
 import type { PlatformAdapter, PromptSurface } from "./types";
 
@@ -36,13 +36,9 @@ const SEND_SELECTORS = [
 export const geminiAdapter: PlatformAdapter = {
   id: "gemini",
   findPromptSurface(root = document) {
-    for (const selector of PROMPT_SELECTORS) {
-      const el = root.querySelector<HTMLElement>(selector);
-      if (!el || !isLikelyComposer(el)) continue;
-      const surface = richTextSurface(el);
-      if (surface) return surface;
-    }
-    return null;
+    const el = findBestComposer(root, PROMPT_SELECTORS);
+    if (!el) return null;
+    return richTextSurface(el);
   },
   findSendControls(root = document) {
     const found: HTMLElement[] = [];
