@@ -1,18 +1,26 @@
-import type { UserProfile } from "@cloakprompt/shared";
-import { Check } from "lucide-react";
+import type { UserProfile, UserSettings } from "@cloakprompt/shared";
+import { Check, Lock, User } from "lucide-react";
 import { SectionHeader, ShieldCard, ShieldInput } from "../../ui/shield-ui";
 import type { SectionProps } from "../OptionsApp";
+import { AboutCreatorCard } from "./AboutCreatorCard";
+import { AppearanceSection } from "./AppearanceSection";
 
-function initials(name: string): string {
+function displayInitials(name: string): string | null {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
+  if (parts.length === 0) return null;
   const first = parts[0][0];
   const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
   return (first + last).toUpperCase();
 }
 
-export function ProfileSection({ settings, onChange, saved }: SectionProps & { saved: boolean }) {
+export function ProfileSection({
+  settings,
+  onChange,
+  saved,
+  onPersisted,
+}: SectionProps & { saved: boolean; onPersisted?: (next: UserSettings) => void }) {
   const profile = settings.profile;
+  const avatarInitials = displayInitials(profile.displayName);
   const set = (key: keyof UserProfile, value: string) =>
     onChange({ ...settings, profile: { ...profile, [key]: value } });
 
@@ -20,38 +28,46 @@ export function ProfileSection({ settings, onChange, saved }: SectionProps & { s
     <>
     <SectionHeader
       title="Profile"
-      subtitle="Optional details saved only in this browser. Never sent to servers or AI platforms."
+      subtitle="Your local details plus attribution for CloakPrompt Shield and the original CLI project."
     />
     <ShieldCard
       title="Your details"
       headerRight={
         saved ? (
-          <span className="inline-flex items-center gap-1 text-xs text-slate-400">
-            <Check size={12} strokeWidth={2} className="text-semantic-blue" aria-hidden />
+          <span className="shield-pill border-success/25 bg-success/10 text-success-text">
+            <Check size={12} strokeWidth={2.5} aria-hidden />
             Saved locally
           </span>
         ) : (
-          <span className="text-xs text-slate-500">Unsaved changes</span>
+          <span className="shield-pill shield-pill-paused">Unsaved changes</span>
         )
       }
     >
-      <div className="mb-5 flex items-center gap-3 border-b border-white/[0.06] pb-5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-gradient-to-br from-[#1E293B] to-[#0F172A] text-sm font-semibold tracking-wide text-slate-100">
-          {initials(profile.displayName)}
+      <div className="mb-6 flex items-center gap-3.5 rounded-xl border border-line bg-raised p-3.5">
+        <span className="shield-avatar h-12 w-12 text-sm tracking-wide">
+          {avatarInitials ? (
+            avatarInitials
+          ) : (
+            <User size={20} strokeWidth={1.75} className="text-fg-subtle" aria-hidden />
+          )}
         </span>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-slate-100">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-fg">
             {profile.displayName.trim() || "Your name"}
           </p>
-          <p className="truncate text-xs text-slate-400">
+          <p className="truncate text-xs text-fg-muted">
             {[profile.role, profile.organization].filter((v) => v.trim()).join(" · ") ||
               "Add a role and organization below"}
           </p>
         </div>
+        <span className="hidden items-center gap-1.5 text-[11px] text-fg-subtle sm:inline-flex">
+          <Lock size={12} strokeWidth={2} aria-hidden />
+          Stored in this browser only
+        </span>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
         <label className="block">
-          <span className="shield-field-label mb-1 block">Display name</span>
+          <span className="shield-field-label mb-1.5 block">Display name</span>
           <ShieldInput
             value={profile.displayName}
             onChange={(e) => set("displayName", e.target.value)}
@@ -59,7 +75,7 @@ export function ProfileSection({ settings, onChange, saved }: SectionProps & { s
           />
         </label>
         <label className="block">
-          <span className="shield-field-label mb-1 block">Email</span>
+          <span className="shield-field-label mb-1.5 block">Email</span>
           <ShieldInput
             type="email"
             value={profile.email}
@@ -68,7 +84,7 @@ export function ProfileSection({ settings, onChange, saved }: SectionProps & { s
           />
         </label>
         <label className="block">
-          <span className="shield-field-label mb-1 block">Organization</span>
+          <span className="shield-field-label mb-1.5 block">Organization</span>
           <ShieldInput
             value={profile.organization}
             onChange={(e) => set("organization", e.target.value)}
@@ -76,7 +92,7 @@ export function ProfileSection({ settings, onChange, saved }: SectionProps & { s
           />
         </label>
         <label className="block">
-          <span className="shield-field-label mb-1 block">Role</span>
+          <span className="shield-field-label mb-1.5 block">Role</span>
           <ShieldInput
             value={profile.role}
             onChange={(e) => set("role", e.target.value)}
@@ -85,6 +101,10 @@ export function ProfileSection({ settings, onChange, saved }: SectionProps & { s
         </label>
       </div>
     </ShieldCard>
+
+    <AppearanceSection settings={settings} onChange={onChange} onPersisted={onPersisted} />
+
+    <AboutCreatorCard />
     </>
   );
 }

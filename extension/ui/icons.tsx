@@ -1,12 +1,12 @@
 import type { ComponentType, SVGProps } from "react";
 import type { PlatformId } from "@cloakprompt/shared";
-import brandIcon from "../icons/icon-128.png";
+import brandIcon from "../branding/logo.png";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
 const base = "shrink-0";
 
-/** CloakPrompt brand mark (brain/circuit) from `cloak-shield.png`. */
+/** CloakPrompt Shield brand mark from `branding/logo.png` (toolbar: `yarn icons`). */
 export function BrandMark({
   className = "",
   size = 32,

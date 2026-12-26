@@ -14,6 +14,7 @@ const MIME = {
   ".js": "text/javascript",
   ".css": "text/css",
   ".png": "image/png",
+  ".svg": "image/svg+xml",
   ".json": "application/json",
   ".map": "application/json",
 };
@@ -35,8 +36,10 @@ const STUB = `<script>
     clearActivityOnTtl: true,
     platforms: { chatgpt: true, gemini: true, claude: false },
     maskValuesInReview: true,
+    appearance: new URLSearchParams(location.search).get("theme") ?? "system",
     profile: { displayName: "", email: "", organization: "", role: "" },
   };
+  try { localStorage.setItem("cps_appearance_mode", settings.appearance); } catch {}
   let activity = new URLSearchParams(location.search).has("empty") ? [] : [
     { id: "a1", timestamp: now - 0.2 * hour, platform: "chatgpt", category: "AWS_CREDENTIALS", placeholder: "[AWS_KEY_1]", entityCount: 2, action: "auto-redacted" },
     { id: "a2", timestamp: now - 3 * hour, platform: "gemini", category: "API_KEYS", placeholder: "[API_KEY_1]", entityCount: 1, action: "manual-review" },
@@ -58,7 +61,16 @@ const STUB = `<script>
       getURL: (p) => "/" + p,
       getManifest: () => ({ version: "0.1.0" }),
     },
-    storage: { local: { getBytesInUse: (_keys, cb) => cb(184320) } },
+    storage: {
+      local: {
+        getBytesInUse: (_keys, cb) => cb(184320),
+        get: async () => ({}),
+        set: async () => {},
+        remove: async () => {},
+      },
+      session: { get: async () => ({}), set: async () => {}, remove: async () => {} },
+      onChanged: { addListener: () => {}, removeListener: () => {} },
+    },
     tabs: {
       query: async () => [{ url: "https://chatgpt.com/c/preview" }],
       create: async ({ url }) => window.open(url),

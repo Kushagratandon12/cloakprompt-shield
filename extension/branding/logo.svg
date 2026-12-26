@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="CloakPrompt Shield">
+  <rect width="128" height="128" rx="28" fill="#0F172A"/>
+  <rect x="2" y="2" width="124" height="124" rx="26" stroke="#1E293B" stroke-width="4"/>
+  <path
+    d="M64 22L30 37V61C30 83.2 44.5 103.5 64 109C83.5 103.5 98 83.2 98 61V37L64 22Z"
+    fill="#111827"
+    stroke="url(#shieldGrad)"
+    stroke-width="7"
+    stroke-linejoin="round"
+  />
+  <rect x="48" y="54" width="32" height="22" rx="5" fill="#10B981"/>
+  <path
+    d="M55 54V48C55 43.0294 59.0294 39 64 39C68.9706 39 73 43.0294 73 48V54"
+    stroke="#10B981"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <defs>
+    <linearGradient id="shieldGrad" x1="30" y1="22" x2="98" y2="109" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+</svg>

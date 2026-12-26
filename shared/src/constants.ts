@@ -53,6 +53,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
     claude: false,
   },
   maskValuesInReview: true,
+  appearance: "system",
   profile: { ...DEFAULT_PROFILE },
 };
 

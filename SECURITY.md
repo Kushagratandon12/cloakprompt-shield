@@ -4,6 +4,8 @@
 
 Please report vulnerabilities privately via GitHub Security Advisories on this repository.
 
+If a issue is confirmed and published, we will request a **CVE** through GitHub’s CNA process where applicable. **CVE IDs describe vulnerabilities, not the product itself.** For inventory and scanner naming, use the **CPE** entries in [docs/STORE_LISTING.md](./docs/STORE_LISTING.md).
+
 ## Design commitments
 
 - Sensitive content is scanned and redacted **locally** in the browser.

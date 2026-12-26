@@ -4,7 +4,7 @@ CloakPrompt Shield does **not** operate a cloud backend for core protection in t
 
 ## Data that stays on your device
 
-- Settings (`chrome.storage.local`)
+- Settings (browser `storage.local`)
 - Aggregate counters (detections, redactions)
 - Activity metadata (timestamps, categories, placeholder labels — **not** original secret values in persistent logs)
 - Short-lived redaction mappings in the service worker memory (per tab, TTL configurable)

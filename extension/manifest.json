@@ -3,6 +3,7 @@
   "name": "CloakPrompt Shield",
   "description": "Local-first protection: detect and redact sensitive data before prompts reach external AI platforms.",
   "version": "0.1.0",
+  "homepage_url": "https://github.com/Kushagratandon12/cloakprompt-shield",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon-16.png",
@@ -12,6 +13,10 @@
   "action": {
     "default_popup": "popup/index.html",
     "default_title": "CloakPrompt Shield"
+  },
+  "options_ui": {
+    "page": "options/index.html",
+    "open_in_tab": true
   },
   "options_page": "options/index.html",
   "side_panel": {
@@ -53,5 +58,11 @@
         "https://claude.ai/*"
       ]
     }
-  ]
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cloakprompt-shield@kushagratandon12",
+      "strict_min_version": "128.0"
+    }
+  }
 }

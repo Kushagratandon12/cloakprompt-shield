@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  CheckCircle2,
   Code2,
   Database,
   LayoutDashboard,
@@ -9,8 +10,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DEFAULT_SETTINGS, EXTENSION_NAME, type UserSettings } from "@cloakprompt/shared";
+import { ext } from "../lib/extension-api";
+import { sessionGet, sessionRemove } from "../lib/session-storage";
 import { fetchSettings, updateSettings } from "../ui/api";
 import { BrandMark } from "../ui/icons";
+import { ThemeSync } from "../ui/ThemeSync";
 import { ShieldButton } from "../ui/shield-ui";
 import { CustomRulesSection } from "./sections/CustomRulesSection";
 import { OverviewSection } from "./sections/OverviewSection";
@@ -28,7 +32,7 @@ const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
   { id: "profile", label: "Profile", icon: User },
 ];
 
-const EXTENSION_VERSION = chrome.runtime.getManifest().version;
+const EXTENSION_VERSION = ext.runtime.getManifest().version;
 const PENDING_OPTIONS_TAB = "cps_pending_options_tab";
 
 export interface SectionProps {
@@ -49,12 +53,12 @@ export function OptionsApp() {
   };
   useEffect(() => {
     if (window.location.hash.length > 1) return;
-    void chrome.storage.session.get(PENDING_OPTIONS_TAB).then((data) => {
+    void sessionGet(PENDING_OPTIONS_TAB).then((data) => {
       const pending = data[PENDING_OPTIONS_TAB] as TabId | undefined;
       if (pending && TABS.some((t) => t.id === pending)) {
         setTab(pending);
       }
-      void chrome.storage.session.remove(PENDING_OPTIONS_TAB);
+      void sessionRemove(PENDING_OPTIONS_TAB);
     });
   }, []);
   const [settings, setSettings] = useState<UserSettings | null>(null);
@@ -86,17 +90,20 @@ export function OptionsApp() {
 
   return (
     <div className="shield-settings-shell">
+      <ThemeSync appearance={settings.appearance ?? "system"} />
       <aside className="shield-sidebar">
-        <div className="mb-6 flex items-center gap-2.5 px-2">
-          <BrandMark size={28} glow />
+        <div className="mb-7 flex items-center gap-3 px-2">
+          <BrandMark size={34} glow />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-slate-50">{EXTENSION_NAME}</p>
-            <span className="shield-pill shield-pill-protected mt-1 !px-2 !py-0 text-[10px]">
-              Local-only
-            </span>
+            <p className="truncate text-sm font-semibold tracking-tight text-fg">{EXTENSION_NAME}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium text-fg-muted">
+              <span className="shield-pulse-dot" aria-hidden />
+              Local-only protection
+            </p>
           </div>
         </div>
 
+        <p className="shield-eyebrow mb-2 px-3">Settings</p>
         <nav className="flex flex-col gap-0.5">
           {TABS.map((t) => (
             <button
@@ -112,14 +119,16 @@ export function OptionsApp() {
           ))}
         </nav>
 
-        <div className="mt-auto flex items-center gap-2 border-t border-white/[0.06] px-2 pt-4 text-xs text-slate-400">
-          <Lock size={14} strokeWidth={1.75} aria-hidden />
-          <span>Local-First Encryption</span>
-          <span className="ml-auto font-mono tabular-nums text-slate-600">v{EXTENSION_VERSION}</span>
+        <div className="shield-sidebar-footer mt-auto flex items-center gap-2 px-2 pt-4 text-xs">
+          <Lock size={13} strokeWidth={2} aria-hidden />
+          <span className="truncate">Stays in this browser</span>
+          <span className="ml-auto rounded-md bg-fg/[0.05] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-fg-subtle">
+            v{EXTENSION_VERSION}
+          </span>
         </div>
       </aside>
 
-      <main className={`shield-main ${dirty || toast ? "pb-24" : ""}`}>
+      <main className={`shield-main ${dirty || toast ? "pb-28" : ""}`}>
         <div className="shield-main-inner">
           {tab === "overview" ? <OverviewSection settings={settings} /> : null}
           {tab === "protection" ? <ProtectionSection {...props} /> : null}
@@ -129,6 +138,10 @@ export function OptionsApp() {
             <ProfileSection
               {...props}
               saved={JSON.stringify(settings.profile) === JSON.stringify(saved?.profile)}
+              onPersisted={(next) => {
+                setSettings(next);
+                setSaved(next);
+              }}
             />
           ) : null}
         </div>
@@ -137,14 +150,24 @@ export function OptionsApp() {
       {dirty || toast ? (
         <div className="shield-save-bar">
           {toast ? (
-            <span className="mr-auto text-sm text-semantic-muted">Changes saved locally.</span>
+            <span className="mr-auto inline-flex items-center gap-2 text-sm font-medium text-success-text">
+              <CheckCircle2 size={16} strokeWidth={2} aria-hidden />
+              Changes saved locally
+            </span>
           ) : (
-            <span className="mr-auto text-sm text-semantic-muted">You have unsaved changes.</span>
+            <span className="mr-auto inline-flex items-center gap-2 text-sm font-medium text-fg-2">
+              <span className="h-2 w-2 rounded-full bg-warn" aria-hidden />
+              You have unsaved changes
+            </span>
           )}
-          <ShieldButton variant="ghost" onClick={() => setSettings({ ...DEFAULT_SETTINGS })}>
-            Reset to Defaults
+          <ShieldButton
+            variant="ghost"
+            className="shield-btn-sm"
+            onClick={() => setSettings({ ...DEFAULT_SETTINGS, appearance: settings.appearance })}
+          >
+            Reset to defaults
           </ShieldButton>
-          <ShieldButton onClick={() => void save()} disabled={!dirty}>
+          <ShieldButton className="shield-btn-sm" onClick={() => void save()} disabled={!dirty}>
             Save changes
           </ShieldButton>
         </div>

@@ -3,6 +3,9 @@ import { fileURLToPath } from "node:url";
 
 const extensionDir = path.dirname(fileURLToPath(import.meta.url));
 
+/** Theme tokens are RGB triplets in `ui/styles.css`, swapped by `[data-theme]`. */
+const token = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -14,22 +17,43 @@ export default {
   theme: {
     extend: {
       colors: {
+        canvas: token("canvas"),
+        sidebar: token("sidebar"),
+        surface: token("surface"),
+        raised: token("raised"),
+        sunken: token("sunken"),
+        line: token("line"),
+        "line-strong": token("line-strong"),
+        fg: {
+          DEFAULT: token("fg"),
+          2: token("fg-2"),
+          muted: token("fg-muted"),
+          subtle: token("fg-subtle"),
+        },
+        accent: {
+          DEFAULT: token("accent"),
+          hover: token("accent-hover"),
+          text: token("accent-text"),
+        },
+        warn: { DEFAULT: token("warn"), text: token("warn-text") },
+        danger: { DEFAULT: token("danger"), text: token("danger-text") },
+        success: { DEFAULT: token("success"), text: token("success-text") },
         app: {
-          bg: "#0B0F19",
-          sidebar: "#0D121F",
-          navActive: "#1E293B",
-          card: "#111827",
-          cardBorder: "#1F2937",
-          input: "#0F172A",
-          inputBorder: "#334155",
+          bg: token("canvas"),
+          sidebar: token("sidebar"),
+          navActive: token("nav-active"),
+          card: token("surface"),
+          cardBorder: token("line"),
+          input: token("sunken"),
+          inputBorder: token("line-strong"),
         },
         semantic: {
           emerald: "#10B981",
-          blue: "#3B82F6",
-          amber: "#F59E0B",
+          blue: token("accent"),
+          amber: token("warn"),
           indigo: "#6366F1",
           slate: "#475569",
-          muted: "#94A3B8",
+          muted: token("fg-muted"),
         },
       },
       fontFamily: {
@@ -53,6 +77,9 @@ export default {
         ],
       },
       boxShadow: {
+        xs: "var(--shadow-xs)",
+        card: "var(--shadow-card)",
+        pop: "var(--shadow-pop)",
         shield: "0 0 20px rgba(59, 130, 246, 0.25)",
       },
     },

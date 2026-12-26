@@ -7,6 +7,7 @@ import {
   type RedactionResult,
   type UserSettings,
 } from "@cloakprompt/shared";
+import { ext } from "../lib/extension-api";
 
 const SETTINGS_KEY = "cps_settings";
 const STATS_KEY = "cps_stats";
@@ -17,7 +18,7 @@ type MappingStore = Record<string, RedactionResult>;
 const tabMappings = new Map<number, MappingStore>();
 
 export async function loadSettings(): Promise<UserSettings> {
-  const stored = await chrome.storage.local.get(SETTINGS_KEY);
+  const stored = await ext.storage.local.get(SETTINGS_KEY);
   const value = stored[SETTINGS_KEY] as UserSettings | undefined;
   return {
     ...DEFAULT_SETTINGS,
@@ -33,12 +34,12 @@ export async function saveSettings(partial: Partial<UserSettings>): Promise<User
     ...partial,
     profile: { ...current.profile, ...partial.profile },
   };
-  await chrome.storage.local.set({ [SETTINGS_KEY]: next });
+  await ext.storage.local.set({ [SETTINGS_KEY]: next });
   return next;
 }
 
 export async function loadStats(): Promise<ProtectionStats> {
-  const stored = await chrome.storage.local.get(STATS_KEY);
+  const stored = await ext.storage.local.get(STATS_KEY);
   return { ...DEFAULT_STATS, ...(stored[STATS_KEY] as ProtectionStats | undefined) };
 }
 
@@ -50,26 +51,26 @@ export async function bumpStats(delta: Partial<ProtectionStats>): Promise<Protec
     submissionsProtected: current.submissionsProtected + (delta.submissionsProtected ?? 0),
     lastEventAt: delta.lastEventAt ?? current.lastEventAt,
   };
-  await chrome.storage.local.set({ [STATS_KEY]: next });
+  await ext.storage.local.set({ [STATS_KEY]: next });
   return next;
 }
 
 export async function appendActivity(events: ActivityEvent[]): Promise<ActivityEvent[]> {
-  const stored = await chrome.storage.local.get(ACTIVITY_KEY);
+  const stored = await ext.storage.local.get(ACTIVITY_KEY);
   const existing = (stored[ACTIVITY_KEY] as ActivityEvent[] | undefined) ?? [];
   const trimmed = [...events, ...existing].slice(0, 100);
-  await chrome.storage.local.set({ [ACTIVITY_KEY]: trimmed });
+  await ext.storage.local.set({ [ACTIVITY_KEY]: trimmed });
   return trimmed;
 }
 
 export async function getRecentActivity(limit = 20): Promise<ActivityEvent[]> {
-  const stored = await chrome.storage.local.get(ACTIVITY_KEY);
+  const stored = await ext.storage.local.get(ACTIVITY_KEY);
   const existing = (stored[ACTIVITY_KEY] as ActivityEvent[] | undefined) ?? [];
   return existing.slice(0, limit);
 }
 
 export async function clearActivity(): Promise<void> {
-  await chrome.storage.local.set({ [ACTIVITY_KEY]: [] });
+  await ext.storage.local.set({ [ACTIVITY_KEY]: [] });
 }
 
 export function storeMapping(tabId: number, mappingId: string, payload: RedactionResult): void {
@@ -93,6 +94,6 @@ export function clearMapping(tabId: number, mappingId?: string): void {
   tabMappings.set(tabId, store);
 }
 
-chrome.tabs.onRemoved.addListener((tabId) => {
+ext.tabs.onRemoved.addListener((tabId) => {
   tabMappings.delete(tabId);
 });

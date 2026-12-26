@@ -7,6 +7,9 @@ import {
   type ProtectionStats,
   type UserSettings,
 } from "@cloakprompt/shared";
+import { ext } from "../lib/extension-api";
+import { sessionSet } from "../lib/session-storage";
+import { ThemeSync } from "../ui/ThemeSync";
 import { fetchSettings, fetchStats, updateSettings } from "../ui/api";
 import { BrandMark, PLATFORM_MARKS } from "../ui/icons";
 import { ShieldButton, Switch } from "../ui/shield-ui";
@@ -32,11 +35,11 @@ function platformForUrl(url: string | undefined): PlatformId | null {
 const PENDING_OPTIONS_TAB = "cps_pending_options_tab";
 
 function openDashboard(tab: "overview") {
-  const open = () => chrome.runtime.openOptionsPage(() => window.close());
-  void chrome.storage.session
-    .set({ [PENDING_OPTIONS_TAB]: tab })
-    .then(open)
-    .catch(open);
+  const open = () => {
+    ext.runtime.openOptionsPage();
+    window.close();
+  };
+  void sessionSet({ [PENDING_OPTIONS_TAB]: tab }).then(open).catch(open);
 }
 
 export function PopupApp() {
@@ -52,7 +55,7 @@ export function PopupApp() {
         setStats(st);
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "Failed to load."));
-    void chrome.tabs
+    void ext.tabs
       .query({ active: true, currentWindow: true })
       .then(([tab]) => setActivePlatform(platformForUrl(tab?.url)));
   }, []);
@@ -70,7 +73,7 @@ export function PopupApp() {
   if (!settings && !error) {
     return (
       <main className="shield-popup">
-        <p className="text-sm text-slate-400">Loading…</p>
+        <p className="text-sm text-fg-muted">Loading…</p>
       </main>
     );
   }
@@ -81,6 +84,7 @@ export function PopupApp() {
 
   return (
     <main className="shield-popup">
+      {settings ? <ThemeSync appearance={settings.appearance ?? "system"} /> : null}
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <BrandMark
@@ -90,7 +94,7 @@ export function PopupApp() {
           />
           <div>
             <p className="shield-eyebrow">Security</p>
-            <h1 className="text-sm font-bold uppercase tracking-wide text-slate-100">{EXTENSION_NAME}</h1>
+            <h1 className="text-sm font-semibold tracking-tight text-fg">{EXTENSION_NAME}</h1>
           </div>
         </div>
         <span className={`shield-pill ${protectedOn ? "shield-pill-protected" : "shield-pill-paused"}`}>
@@ -100,7 +104,7 @@ export function PopupApp() {
       </header>
 
       {error ? (
-        <p className="mb-4 text-sm text-red-400">{error}</p>
+        <p className="shield-alert-error mb-4">{error}</p>
       ) : (
         <section className="mb-4 grid grid-cols-2 gap-3">
           <StatCard
@@ -127,19 +131,19 @@ export function PopupApp() {
             return (
               <li key={platform} className="shield-platform-row" data-active-tab={isActiveTab}>
                 <div className={`flex min-w-0 flex-1 items-center gap-3 transition-opacity ${on ? "" : "opacity-60"}`}>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.06] bg-app-input text-slate-200">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-fg-2">
                     <Mark className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="flex items-center gap-2 text-sm font-medium text-slate-100">
+                    <p className="flex items-center gap-2 text-sm font-medium text-fg">
                       {PLATFORM_LABELS[platform]}
                       {isActiveTab ? (
-                        <span className="text-[10px] font-medium uppercase tracking-wide text-blue-400/90">
+                        <span className="rounded bg-accent/10 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-accent-text">
                           Active tab
                         </span>
                       ) : null}
                     </p>
-                    <p className="truncate text-xs text-slate-400">{PROTECTED_PLATFORM_HOSTS[platform][0]}</p>
+                    <p className="truncate text-xs text-fg-muted">{PROTECTED_PLATFORM_HOSTS[platform][0]}</p>
                   </div>
                 </div>
                 <Switch
@@ -154,7 +158,7 @@ export function PopupApp() {
       </section>
 
       <footer className="grid grid-cols-2 gap-2">
-        <ShieldButton variant="secondary" className="w-full" onClick={() => chrome.runtime.openOptionsPage()}>
+        <ShieldButton variant="secondary" className="w-full" onClick={() => ext.runtime.openOptionsPage()}>
           <Settings size={16} strokeWidth={1.75} />
           Settings
         </ShieldButton>
@@ -171,7 +175,7 @@ export function PopupApp() {
         )}
       </footer>
 
-      <p className="mt-3 text-center text-[11px] text-slate-500">Local-first · No data leaves your browser</p>
+      <p className="mt-3 text-center text-[11px] text-fg-subtle">Local-first · No data leaves your browser</p>
     </main>
   );
 }
@@ -190,16 +194,16 @@ function StatCard({
   return (
     <button
       type="button"
-      className="shield-stat-card flex cursor-pointer flex-col justify-start text-left transition-colors hover:border-slate-600"
+      className="shield-stat-card flex cursor-pointer flex-col justify-start text-left outline-none transition-colors hover:border-line-strong focus-visible:ring-2 focus-visible:ring-accent/40"
       onClick={() => openDashboard("overview")}
       title="Open Overview"
     >
-      <div className="mb-2 flex w-full items-center justify-between text-slate-500">
-        <p className="text-xs text-slate-400">{label}</p>
+      <div className="mb-2 flex w-full items-center justify-between text-fg-subtle">
+        <p className="text-xs font-medium text-fg-muted">{label}</p>
         {icon}
       </div>
-      <p className="shield-stat-value">{value}</p>
-      {caption ? <p className="mt-1 text-[11px] tabular-nums text-slate-500">{caption}</p> : null}
+      <p className="shield-stat-value !text-2xl">{value}</p>
+      {caption ? <p className="mt-1 text-[11px] tabular-nums text-fg-subtle">{caption}</p> : null}
     </button>
   );
 }

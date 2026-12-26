@@ -21,11 +21,15 @@ export function categoryBadgeClass(category: DetectionCategory): string {
   return "cps-badge-slate";
 }
 
+const ACRONYMS = new Set(["PII", "AWS", "API", "SSH", "CI", "CD"]);
+
 export function formatCategoryLabel(category: DetectionCategory): string {
   return category
     .split("_")
-    .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
-    .join(" ");
+    .map((w, i) => (ACRONYMS.has(w) ? w : i === 0 ? w.charAt(0) + w.slice(1).toLowerCase() : w.toLowerCase()))
+    .join(" ")
+    .replace("CI CD", "CI/CD")
+    .replace(/^Devops/, "DevOps");
 }
 
 export const CATEGORY_GROUPS: {

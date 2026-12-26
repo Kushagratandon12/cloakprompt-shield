@@ -70,7 +70,7 @@ export function OverviewSection({ settings }: { settings: UserSettings }) {
       </div>
 
       <section className="shield-card">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between">
           <h2 className="shield-card-title">Recent activity</h2>
           {activity.length > 0 ? (
             <ShieldButton
@@ -83,12 +83,12 @@ export function OverviewSection({ settings }: { settings: UserSettings }) {
           ) : null}
         </div>
         {activity.length === 0 ? (
-          <div className="flex flex-col items-center rounded-lg border border-dashed border-white/[0.08] px-6 py-10 text-center">
+          <div className="shield-empty">
             <span className="shield-icon-badge mb-3 h-10 w-10">
               <ShieldCheck size={18} strokeWidth={1.75} aria-hidden />
             </span>
-            <p className="text-sm font-medium text-slate-200">No redactions recorded yet</p>
-            <p className="mt-1 max-w-sm text-xs text-slate-400">
+            <p className="text-sm font-medium text-fg">No redactions recorded yet</p>
+            <p className="mt-1 max-w-sm text-xs text-fg-muted">
               Sensitive data caught in ChatGPT, Gemini, or Claude will appear here without exposing raw
               values.
             </p>
@@ -98,10 +98,10 @@ export function OverviewSection({ settings }: { settings: UserSettings }) {
             {activity.slice(0, 5).map((e) => (
               <div key={e.id} className="shield-activity-row">
                 <span className="text-semantic-muted">{formatActivityTime(e.timestamp)}</span>
-                <span className="text-slate-300">{PLATFORM_LABELS[e.platform]}</span>
+                <span className="font-medium text-fg-2">{PLATFORM_LABELS[e.platform]}</span>
                 <span className="flex min-w-0 items-center gap-3">
                   <CategoryBadge category={e.category}>{formatCategoryLabel(e.category)}</CategoryBadge>
-                  <code className="truncate font-mono text-slate-200">{e.placeholder}</code>
+                  <code className="truncate font-mono text-fg-2">{e.placeholder}</code>
                 </span>
                 <span className="text-right text-semantic-muted">{formatActionLabel(e.action)}</span>
               </div>
@@ -127,7 +127,7 @@ function StatTile({
   return (
     <div className="shield-stat-tile">
       <div className="flex items-start justify-between gap-2">
-        <p className="shield-field-label">{label}</p>
+        <p className="text-[13px] font-medium text-fg-muted">{label}</p>
         <span className="shield-icon-badge -mr-1 -mt-1">
           <Icon size={16} strokeWidth={1.75} aria-hidden />
         </span>

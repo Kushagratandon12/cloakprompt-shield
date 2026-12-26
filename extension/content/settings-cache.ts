@@ -23,6 +23,8 @@ export async function initSettingsCache(): Promise<void> {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local" || !changes[SETTINGS_STORAGE_KEY]) return;
     const next = changes[SETTINGS_STORAGE_KEY].newValue as UserSettings | undefined;
-    if (next) cached = { ...DEFAULT_SETTINGS, ...next };
+    if (next) {
+      cached = { ...DEFAULT_SETTINGS, ...next, profile: { ...DEFAULT_SETTINGS.profile, ...next.profile } };
+    }
   });
 }

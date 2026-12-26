@@ -2,15 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* Tokens are RGB triplets so Tailwind opacity modifiers work (`bg-accent/10`). */
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
+  --c-canvas: 9 12 18;
+  --c-sidebar: 12 15 22;
+  --c-surface: 17 21 30;
+  --c-raised: 23 28 39;
+  --c-sunken: 12 16 24;
+  --c-nav-active: 28 34 47;
+  --c-line: 35 41 55;
+  --c-line-strong: 55 63 82;
+  --c-fg: 245 247 250;
+  --c-fg-2: 205 213 223;
+  --c-fg-muted: 139 149 167;
+  --c-fg-subtle: 98 109 128;
+  --c-accent: 59 130 246;
+  --c-accent-hover: 96 165 250;
+  --c-accent-text: 125 176 255;
+  --c-warn: 245 158 11;
+  --c-warn-text: 251 191 36;
+  --c-danger: 239 68 68;
+  --c-danger-text: 248 113 113;
+  --c-success: 16 185 129;
+  --c-success-text: 52 211 153;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --toggle-off: 55 63 82;
+  --glass: 12 15 22;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c-canvas: 246 247 250;
+  --c-sidebar: 255 255 255;
+  --c-surface: 255 255 255;
+  --c-raised: 249 250 252;
+  --c-sunken: 255 255 255;
+  --c-nav-active: 239 243 250;
+  --c-line: 231 234 240;
+  --c-line-strong: 212 217 226;
+  --c-fg: 15 23 42;
+  --c-fg-2: 51 65 85;
+  --c-fg-muted: 100 116 139;
+  --c-fg-subtle: 148 160 178;
+  --c-accent: 37 99 235;
+  --c-accent-hover: 29 78 216;
+  --c-accent-text: 29 78 216;
+  --c-warn: 217 119 6;
+  --c-warn-text: 180 83 9;
+  --c-danger: 220 38 38;
+  --c-danger-text: 185 28 28;
+  --c-success: 5 150 105;
+  --c-success-text: 4 120 87;
+
+  --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);
+  --shadow-pop: 0 12px 32px -8px rgb(15 23 42 / 0.18), 0 0 0 1px rgb(15 23 42 / 0.04);
+  --toggle-off: 203 210 222;
+  --glass: 255 255 255;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: #0b0f19;
-  color: #e2e8f0;
+  background: rgb(var(--c-canvas));
+  color: rgb(var(--c-fg-2));
   font-family:
     Inter,
     ui-sans-serif,
@@ -19,256 +79,374 @@ body {
     "Segoe UI",
     Roboto,
     sans-serif;
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Theme switch fades colors once instead of snapping. */
+html.cps-theme-transition,
+html.cps-theme-transition *,
+html.cps-theme-transition *::before {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease !important;
+}
+
+::selection {
+  background: rgb(var(--c-accent) / 0.22);
 }
 
 @layer components {
+  /* ---------- Layout ---------- */
   .shield-settings-shell {
     @apply flex min-h-screen;
   }
 
   .shield-sidebar {
-    @apply fixed inset-y-0 left-0 flex w-60 flex-col border-r border-app-cardBorder bg-app-sidebar px-3 py-5;
-  }
-
-  .shield-nav-item {
-    @apply relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm text-slate-400 outline-none transition-colors duration-150;
-    @apply focus-visible:ring-1 focus-visible:ring-blue-500/50;
-  }
-
-  .shield-nav-item:not([aria-current="page"]):hover {
-    @apply bg-white/[0.04] text-slate-200;
-  }
-
-  .shield-nav-item[aria-current="page"] {
-    @apply bg-app-navActive font-medium text-white;
-  }
-
-  .shield-nav-item[aria-current="page"]::before {
-    @apply absolute inset-y-2 left-0 w-[2px] rounded-r-full bg-semantic-blue content-[''];
-    box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+    @apply fixed inset-y-0 left-0 flex w-60 flex-col border-r border-line bg-sidebar px-3 py-5;
   }
 
   .shield-main {
-    @apply ml-60 flex-1 p-8;
+    @apply ml-60 flex-1 px-10 py-9;
   }
 
   .shield-main-inner {
     @apply mx-auto max-w-4xl space-y-5;
   }
 
-  .shield-popup {
-    @apply box-border w-full min-w-[360px] max-w-[360px] bg-app-bg p-4 text-slate-100;
-  }
-
   .cps-surface-popup,
   .cps-surface-popup #root {
-    @apply m-0 box-border min-h-[320px] w-[360px] max-w-[360px] overflow-x-hidden bg-app-bg;
+    @apply m-0 box-border min-h-[320px] w-[360px] max-w-[360px] overflow-x-hidden bg-canvas;
   }
 
   .cps-surface-options,
-  .cps-surface-options #root {
-    @apply min-h-screen w-full bg-app-bg;
+  .cps-surface-options #root,
+  .cps-surface-sidepanel,
+  .cps-surface-sidepanel #root {
+    @apply min-h-screen w-full bg-canvas;
+  }
+
+  .shield-popup {
+    @apply box-border w-full min-w-[360px] max-w-[360px] bg-canvas p-4 text-fg;
+  }
+
+  /* ---------- Navigation ---------- */
+  .shield-nav-item {
+    @apply relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-fg-muted outline-none transition-colors duration-150;
+    @apply hover:bg-fg/[0.04] hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/40;
+  }
+
+  .shield-nav-item[aria-current="page"] {
+    @apply bg-app-navActive text-fg;
+  }
+
+  .shield-nav-item[aria-current="page"] svg {
+    @apply text-accent-text;
+  }
+
+  .shield-nav-item[aria-current="page"]::before {
+    @apply absolute inset-y-2 -left-3 w-[3px] rounded-r-full bg-accent content-[''];
+  }
+
+  .shield-sidebar-footer {
+    @apply border-t border-line text-fg-muted;
+  }
+
+  /* ---------- Typography ---------- */
+  .shield-page-title {
+    @apply text-[22px] font-semibold tracking-tight text-fg;
+  }
+
+  .shield-page-subtitle {
+    @apply mt-1 text-sm text-fg-muted;
   }
 
   .shield-eyebrow {
-    @apply text-[10px] font-semibold uppercase tracking-[0.2em] text-semantic-muted;
-  }
-
-  .shield-surface {
-    @apply rounded-xl border border-white/[0.06] bg-app-card;
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
-  }
-
-  .shield-card {
-    @apply shield-surface p-5;
+    @apply text-[10px] font-semibold uppercase tracking-[0.16em] text-fg-subtle;
   }
 
   .shield-card-title {
-    @apply text-sm font-semibold text-slate-100;
+    @apply text-[15px] font-semibold tracking-tight text-fg;
   }
 
-  .shield-stat-card {
-    @apply shield-surface p-4;
-  }
-
-  .shield-stat-value {
-    @apply font-mono text-3xl font-semibold tabular-nums tracking-tight text-slate-50;
-  }
-
-  .shield-btn {
-    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
-  }
-
-  .shield-btn-sm {
-    @apply h-8 px-2.5 text-xs;
-  }
-
-  .shield-btn-primary {
-    @apply bg-semantic-blue text-white hover:bg-blue-500;
-  }
-
-  .shield-btn-secondary {
-    @apply border border-slate-600/70 bg-transparent text-slate-200 hover:border-slate-500 hover:bg-white/[0.04];
-  }
-
-  .shield-btn-ghost {
-    @apply bg-transparent text-semantic-muted hover:text-slate-200;
-  }
-
-  .shield-btn-emerald {
-    @apply border border-blue-500/30 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20;
-  }
-
-  .shield-btn-amber {
-    @apply border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20;
-  }
-
-  .shield-btn-danger {
-    @apply border border-amber-500/30 bg-transparent text-amber-400 hover:bg-amber-500/10;
-  }
-
-  .shield-input {
-    @apply h-10 w-full rounded-lg border border-app-inputBorder bg-app-input px-3 text-sm text-slate-100 outline-none;
-    @apply placeholder:text-slate-500 focus:border-semantic-blue focus:ring-1 focus:ring-blue-500/40;
-  }
-
-  .shield-select {
-    @apply cursor-pointer appearance-none pl-3.5 pr-10 transition-colors hover:border-slate-500;
-  }
-
-  .shield-select-chevron {
-    @apply pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-transform duration-200;
-  }
-
-  .shield-select-wrap:hover .shield-select-chevron {
-    @apply text-slate-200;
-  }
-
-  .shield-select-wrap:focus-within .shield-select-chevron {
-    @apply rotate-180 text-semantic-blue;
-  }
-
-  .shield-input-mono {
-    @apply font-mono text-xs;
+  .shield-card-subtitle {
+    @apply mt-0.5 text-xs text-fg-muted;
   }
 
   .shield-field-label {
-    @apply text-sm font-medium text-slate-200;
+    @apply text-sm font-medium text-fg;
   }
 
   .shield-helper {
-    @apply text-xs text-semantic-muted;
+    @apply text-xs leading-relaxed text-fg-muted;
   }
 
+  .shield-category-group-title {
+    @apply mb-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-subtle;
+  }
+
+  /* ---------- Surfaces ---------- */
+  .shield-surface {
+    @apply rounded-2xl border border-line bg-surface shadow-card;
+  }
+
+  .shield-card {
+    @apply shield-surface p-6;
+  }
+
+  .shield-stat-card {
+    @apply shield-surface rounded-xl p-4;
+  }
+
+  .shield-stat-tile {
+    @apply shield-surface relative flex flex-col gap-1.5 p-5;
+  }
+
+  .shield-stat-value {
+    @apply font-mono text-[28px] font-semibold leading-tight tabular-nums tracking-tight text-fg;
+  }
+
+  .shield-stat-caption {
+    @apply text-xs tabular-nums text-fg-muted;
+  }
+
+  .shield-divider {
+    @apply border-t border-line;
+  }
+
+  .shield-avatar {
+    @apply flex shrink-0 items-center justify-center rounded-full border border-line bg-raised font-semibold text-fg-2 shadow-xs;
+    background-image: linear-gradient(
+      145deg,
+      rgb(var(--c-accent) / 0.12),
+      rgb(var(--c-accent) / 0) 60%
+    );
+  }
+
+  .shield-icon-badge {
+    @apply flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-raised text-fg-muted;
+  }
+
+  /* ---------- Buttons ---------- */
+  .shield-btn {
+    @apply inline-flex h-9 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium outline-none transition-all duration-150;
+    @apply focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
+    @apply active:translate-y-px disabled:pointer-events-none disabled:opacity-45;
+  }
+
+  .shield-btn-sm {
+    @apply h-8 px-3 text-[13px];
+  }
+
+  .shield-btn-primary {
+    @apply bg-accent text-white shadow-xs hover:bg-accent-hover;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      var(--shadow-xs);
+  }
+
+  .shield-btn-secondary {
+    @apply border border-line-strong bg-surface text-fg-2 shadow-xs hover:border-fg-subtle hover:bg-raised hover:text-fg;
+  }
+
+  .shield-btn-ghost {
+    @apply bg-transparent text-fg-muted hover:bg-fg/[0.05] hover:text-fg;
+  }
+
+  .shield-btn-emerald {
+    @apply border border-accent/25 bg-accent/10 text-accent-text hover:bg-accent/15;
+  }
+
+  .shield-btn-amber {
+    @apply border border-warn/30 bg-warn/10 text-warn-text hover:bg-warn/15;
+  }
+
+  .shield-btn-danger {
+    @apply border border-danger/25 bg-surface text-danger-text shadow-xs hover:border-danger/40 hover:bg-danger/[0.06];
+  }
+
+  .shield-text-btn {
+    @apply inline-flex items-center gap-1 rounded border-0 bg-transparent p-0 text-sm font-medium text-accent-text outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent/40;
+    text-underline-offset: 3px;
+  }
+
+  .shield-icon-btn {
+    @apply inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-subtle outline-none transition-colors hover:bg-danger/10 hover:text-danger-text focus-visible:ring-2 focus-visible:ring-accent/40;
+  }
+
+  /* Segmented control (presets, theme picker) */
+  .shield-segmented {
+    @apply inline-flex flex-wrap gap-1 rounded-xl border border-line bg-raised p-1;
+  }
+
+  .shield-segment {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-3 text-[13px] font-medium text-fg-muted outline-none transition-all duration-150 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/40;
+  }
+
+  .shield-segment[data-active="true"] {
+    @apply bg-surface text-fg shadow-xs;
+    box-shadow:
+      0 0 0 1px rgb(var(--c-line-strong)),
+      var(--shadow-xs);
+  }
+
+  /* ---------- Form controls ---------- */
+  .shield-input {
+    @apply h-10 w-full rounded-lg border border-line-strong bg-sunken px-3 text-sm text-fg shadow-xs outline-none transition-[border-color,box-shadow] duration-150;
+    @apply placeholder:text-fg-subtle hover:border-fg-subtle focus:border-accent focus:ring-[3px] focus:ring-accent/20;
+  }
+
+  .shield-input-mono {
+    @apply font-mono text-[13px];
+  }
+
+  .shield-select {
+    @apply cursor-pointer appearance-none pl-3.5 pr-10;
+  }
+
+  .shield-select option {
+    @apply bg-surface text-fg;
+  }
+
+  .shield-select-chevron {
+    @apply pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle transition-transform duration-200;
+  }
+
+  .shield-select-wrap:hover .shield-select-chevron {
+    @apply text-fg-muted;
+  }
+
+  .shield-select-wrap:focus-within .shield-select-chevron {
+    @apply rotate-180 text-accent-text;
+  }
+
+  /* iOS-style switch: solid accent track when on, white knob always. */
+  .shield-toggle {
+    @apply relative inline-flex h-[22px] w-10 shrink-0 cursor-pointer items-center rounded-full outline-none transition-colors duration-200;
+    @apply focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
+    background: rgb(var(--toggle-off));
+  }
+
+  .shield-toggle[data-on="true"] {
+    @apply bg-accent;
+  }
+
+  .shield-toggle-knob {
+    @apply ml-[3px] h-4 w-4 rounded-full bg-white transition-transform duration-200;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.2),
+      0 0 0 0.5px rgb(0 0 0 / 0.04);
+    transition-timing-function: cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+
+  .shield-toggle[data-on="true"] .shield-toggle-knob {
+    @apply translate-x-[18px];
+  }
+
+  .shield-toggle-row {
+    @apply flex items-center justify-between gap-3 rounded-xl border border-line bg-raised px-3.5 py-2.5 transition-colors;
+  }
+
+  .shield-toggle-row[data-on="false"] {
+    @apply bg-transparent;
+  }
+
+  .shield-toggle-row[data-on="false"] .shield-toggle-row-label {
+    @apply text-fg-muted;
+  }
+
+  .shield-toggle-row-label {
+    @apply flex min-w-0 items-center gap-2.5 truncate text-[13px] font-medium text-fg;
+  }
+
+  /* ---------- Pills, chips, badges ---------- */
   .shield-pill {
-    @apply inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium;
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium;
   }
 
   .shield-pill-protected {
-    @apply border-blue-500/40 text-semantic-blue;
+    @apply border-accent/25 bg-accent/10 text-accent-text;
   }
 
   .shield-pill-paused {
-    @apply border-amber-800/80 text-semantic-amber;
+    @apply border-warn/30 bg-warn/10 text-warn-text;
   }
 
   .shield-pill-local {
-    @apply border-app-inputBorder bg-app-input text-semantic-muted;
+    @apply border-line bg-raised text-fg-muted;
   }
 
   .shield-pulse-dot {
-    @apply h-1.5 w-1.5 rounded-full bg-semantic-blue;
+    @apply h-1.5 w-1.5 rounded-full bg-accent;
     animation: shield-pulse 1.8s ease-in-out infinite;
   }
 
   .shield-pill-paused .shield-pulse-dot {
-    @apply bg-semantic-amber;
+    @apply bg-warn;
     animation: none;
   }
 
-  .shield-icon-glow {
-    @apply text-semantic-blue drop-shadow-[0_0_8px_rgba(59,130,246,0.45)];
-  }
-
-  .shield-brand-glow {
-    filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.55));
-  }
-
-  .shield-toggle {
-    @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-app-inputBorder bg-app-input transition-colors;
-  }
-
-  .shield-toggle[data-on="true"] {
-    @apply border-blue-600/50 bg-blue-950/50;
-  }
-
-  .shield-toggle-knob {
-    @apply ml-0.5 h-4 w-4 rounded-full bg-slate-400 transition-transform;
-  }
-
-  .shield-toggle[data-on="true"] .shield-toggle-knob {
-    @apply translate-x-5 bg-semantic-blue;
-  }
-
-  .shield-platform-row {
-    @apply flex items-center gap-3 rounded-lg border border-white/[0.06] bg-app-card px-3 py-2.5 transition-colors;
-  }
-
-  .shield-platform-row[data-active-tab="true"] {
-    @apply border-blue-500/30 bg-blue-500/[0.06];
-  }
-
-  .shield-category-group-title {
-    @apply mb-2 text-xs font-semibold uppercase tracking-wide text-semantic-muted;
-  }
-
-  .shield-toggle-row {
-    @apply flex items-center justify-between gap-3 rounded-lg border border-app-cardBorder/80 bg-app-input/30 px-3 py-2.5 text-sm;
-  }
-
   .shield-chip {
-    @apply inline-flex items-center gap-2 rounded-lg border border-app-inputBorder bg-app-input px-2.5 py-1 font-mono text-xs text-slate-200;
+    @apply inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-raised px-3 text-xs font-medium text-fg-2 outline-none transition-colors;
+  }
+
+  button.shield-chip {
+    @apply cursor-pointer hover:border-accent/40 hover:bg-accent/[0.06] hover:text-accent-text focus-visible:ring-2 focus-visible:ring-accent/40;
+  }
+
+  .shield-tag {
+    @apply inline-flex items-center rounded-md border border-line bg-raised px-2 py-0.5 text-[11px] font-medium capitalize text-fg-2;
+  }
+
+  .shield-badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium;
   }
 
   .shield-badge-amber {
-    @apply inline-block whitespace-nowrap rounded-md border border-amber-700/50 bg-amber-950/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300;
+    @apply shield-badge bg-warn/10 text-warn-text ring-1 ring-inset ring-warn/25;
   }
 
   .shield-badge-indigo {
-    @apply inline-block whitespace-nowrap rounded-md border border-indigo-700/50 bg-indigo-950/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-300;
+    @apply shield-badge bg-accent/10 text-accent-text ring-1 ring-inset ring-accent/20;
   }
 
   .shield-badge-slate {
-    @apply inline-block whitespace-nowrap rounded-md border border-slate-600/50 bg-slate-900/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300;
+    @apply shield-badge bg-fg/[0.05] text-fg-2 ring-1 ring-inset ring-line-strong;
   }
 
-  .shield-save-bar {
-    @apply fixed bottom-0 left-60 right-0 z-10 flex items-center justify-end gap-3 border-t border-app-cardBorder bg-app-sidebar/95 px-8 py-3 backdrop-blur-sm;
+  .shield-dot {
+    @apply h-2 w-2 shrink-0 rounded-full;
   }
 
-  .shield-stat-strip {
-    @apply grid grid-cols-2 gap-3 xl:grid-cols-4;
+  .shield-dot-amber {
+    @apply bg-warn;
+    box-shadow: 0 0 0 3px rgb(var(--c-warn) / 0.15);
   }
 
-  .shield-stat-tile {
-    @apply shield-surface relative flex flex-col gap-1 p-4;
+  .shield-dot-indigo {
+    @apply bg-accent;
+    box-shadow: 0 0 0 3px rgb(var(--c-accent) / 0.15);
   }
 
-  .shield-icon-badge {
-    @apply flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-slate-400;
+  .shield-dot-slate {
+    @apply bg-fg-subtle;
+    box-shadow: 0 0 0 3px rgb(var(--c-fg-subtle) / 0.15);
   }
 
-  .shield-stat-caption {
-    @apply text-xs tabular-nums text-slate-400;
+  /* ---------- Lists & tables ---------- */
+  .shield-platform-row {
+    @apply flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-xs transition-colors;
+  }
+
+  .shield-platform-row[data-active-tab="true"] {
+    @apply border-accent/35 bg-accent/[0.05];
   }
 
   .shield-activity-row {
-    @apply grid grid-cols-[7rem_4.5rem_minmax(0,1fr)_6.5rem] items-center gap-3 border-b border-app-cardBorder/70 py-2.5 text-xs last:border-b-0;
-  }
-
-  .shield-text-btn {
-    @apply border-0 bg-transparent p-0 text-sm font-medium text-semantic-blue underline-offset-2 hover:underline;
+    @apply grid grid-cols-[7rem_4.5rem_minmax(0,1fr)_6.5rem] items-center gap-3 border-b border-line py-3 text-xs last:border-b-0;
   }
 
   .shield-rules-table {
@@ -276,19 +454,60 @@ body {
   }
 
   .shield-rules-table th {
-    @apply border-b border-app-cardBorder pb-2 text-xs font-semibold uppercase tracking-wide text-semantic-muted;
+    @apply border-b border-line pb-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-subtle;
   }
 
   .shield-rules-table td {
-    @apply border-b border-app-cardBorder/60 py-2 pr-2 align-top;
+    @apply border-b border-line py-3 pr-3 align-middle text-fg-2 last:pr-0;
   }
 
+  .shield-rules-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .shield-empty {
+    @apply flex flex-col items-center rounded-xl border border-dashed border-line-strong px-6 py-10 text-center;
+  }
+
+  /* ---------- Feedback ---------- */
   .shield-progress-track {
-    @apply h-2 overflow-hidden rounded-full bg-white/[0.06];
+    @apply h-2 overflow-hidden rounded-full bg-fg/[0.07];
   }
 
   .shield-progress-fill {
-    @apply h-full min-w-[6px] rounded-full bg-gradient-to-r from-[#3B82F6] to-[#6366F1] transition-[width] duration-500;
+    @apply h-full min-w-[8px] rounded-full bg-gradient-to-r from-[#3B82F6] to-[#10B981] transition-[width] duration-500;
+  }
+
+  .shield-alert-error {
+    @apply rounded-lg border border-danger/25 bg-danger/[0.06] px-3 py-2 text-sm text-danger-text;
+  }
+
+  .shield-save-bar {
+    @apply fixed bottom-4 left-[calc(15rem+2.5rem)] right-10 z-10 mx-auto flex max-w-4xl items-center justify-end gap-2 rounded-2xl border border-line px-4 py-3 shadow-pop backdrop-blur-xl;
+    background: rgb(var(--glass) / 0.85);
+  }
+
+  .shield-icon-glow {
+    @apply text-accent drop-shadow-[0_0_8px_rgba(59,130,246,0.45)];
+  }
+
+  .shield-brand-glow {
+    filter: drop-shadow(0 4px 12px rgb(var(--c-accent) / 0.35));
+  }
+
+  /* ---------- Theme picker ---------- */
+  .shield-theme-option {
+    @apply flex flex-col items-stretch gap-2.5 rounded-xl border border-line bg-surface p-2.5 text-left text-[13px] font-medium text-fg-muted outline-none transition-all duration-150;
+    @apply hover:border-line-strong hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/40;
+  }
+
+  .shield-theme-option[data-active="true"] {
+    @apply border-accent text-fg;
+    box-shadow: 0 0 0 3px rgb(var(--c-accent) / 0.15);
+  }
+
+  .shield-theme-preview {
+    @apply relative h-16 overflow-hidden rounded-lg border;
   }
 }
 

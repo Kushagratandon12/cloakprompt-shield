@@ -9,8 +9,12 @@
     "shared"
   ],
   "scripts": {
-    "dev": "vite --config extension/vite.config.ts",
-    "build": "tsc -b && vite build --config extension/vite.config.ts",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:ext": "vite build --config extension/vite.config.ts",
+    "package": "node scripts/package-extension.mjs",
+    "firefox:run": "web-ext run --config web-ext-config.mjs",
+    "firefox:lint": "web-ext lint --config web-ext-config.mjs",
     "icons": "python3 scripts/generate-icons.py",
     "preview:ui": "node scripts/preview-ui.mjs",
     "test": "vitest run",
@@ -32,7 +36,8 @@
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2",
     "vite": "^6.0.6",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "web-ext": "^8.3.0"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",

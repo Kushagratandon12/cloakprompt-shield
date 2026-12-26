@@ -1,4 +1,5 @@
 import { isExtensionMessage, type ExtensionMessage, type MessageResponse } from "@cloakprompt/shared";
+import { ext } from "../lib/extension-api";
 import {
   appendActivity,
   bumpStats,
@@ -14,7 +15,7 @@ import {
 
 async function handleMessage(
   message: ExtensionMessage,
-  sender: chrome.runtime.MessageSender,
+  sender: chrome.runtime.MessageSender, // Chromium + Firefox typings
 ): Promise<MessageResponse> {
   switch (message.type) {
     case "PING":
@@ -65,7 +66,7 @@ async function handleMessage(
   }
 }
 
-chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
+ext.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   if (!isExtensionMessage(raw)) {
     sendResponse({ ok: false, error: "Invalid message envelope." } satisfies MessageResponse);
     return false;
@@ -79,8 +80,10 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   return true;
 });
 
-chrome.sidePanel
-  .setPanelBehavior({ openPanelOnActionClick: false })
-  .catch(() => {
-    /* side panel may be unavailable on older builds */
-  });
+if (ext.sidePanel?.setPanelBehavior) {
+  void ext.sidePanel
+    .setPanelBehavior({ openPanelOnActionClick: false })
+    .catch(() => {
+      /* Optional: Chromium side panel API */
+    });
+}

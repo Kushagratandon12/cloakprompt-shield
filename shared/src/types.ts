@@ -73,6 +73,9 @@ export interface CustomUserRule {
   action?: CustomRuleAction;
 }
 
+/** Extension UI theme (popup, options, side panel). */
+export type AppearanceMode = "dark" | "light" | "system";
+
 export interface UserProfile {
   displayName: string;
   email: string;
@@ -94,6 +97,7 @@ export interface UserSettings {
   clearActivityOnTtl: boolean;
   platforms: Record<PlatformId, boolean>;
   maskValuesInReview: boolean;
+  appearance: AppearanceMode;
   profile: UserProfile;
 }
 

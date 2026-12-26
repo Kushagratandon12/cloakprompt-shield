@@ -25,19 +25,27 @@ export function ProtectionSection({ settings, onChange }: SectionProps) {
         subtitle="Choose how prompts are reviewed and which kinds of data get detected."
       />
 
-      <ShieldCard title="Protection & Approval">
-        <div className="space-y-5">
-          <ShieldToggle
-            label="Enable protection"
-            helper="Scan and redact sensitive data before prompts leave your browser."
-            on={settings.protectionEnabled}
-            onChange={(protectionEnabled) => onChange({ ...settings, protectionEnabled })}
-          />
-          <label className="block">
-            <span className="shield-field-label mb-2 block">Approval mode</span>
+      <ShieldCard title="Protection & approval">
+        <div className="divide-y divide-line">
+          <div className="pb-5">
+            <ShieldToggle
+              label="Enable protection"
+              helper="Scan and redact sensitive data before prompts leave your browser."
+              on={settings.protectionEnabled}
+              onChange={(protectionEnabled) => onChange({ ...settings, protectionEnabled })}
+            />
+          </div>
+          <div className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="shield-field-label">Approval mode</p>
+              <p className="shield-helper mt-0.5">
+                Review each redaction before sending, or redact automatically.
+              </p>
+            </div>
             <ShieldSelect
-              className="w-60"
+              className="w-full sm:w-52"
               value={settings.approvalMode}
+              aria-label="Approval mode"
               onChange={(e) =>
                 onChange({ ...settings, approvalMode: e.target.value as UserSettings["approvalMode"] })
               }
@@ -45,12 +53,13 @@ export function ProtectionSection({ settings, onChange }: SectionProps) {
               <option value="manual">Manual review</option>
               <option value="automatic">Auto-redact</option>
             </ShieldSelect>
-          </label>
+          </div>
         </div>
       </ShieldCard>
 
       <ShieldCard
         title="Detection categories"
+        subtitle={`${settings.enabledCategories.filter((c) => c !== "CUSTOM").length} of ${CATEGORY_GROUPS.reduce((n, g) => n + g.categories.length, 0)} enabled`}
         headerRight={
           <ShieldButton
             variant="ghost"
@@ -68,9 +77,7 @@ export function ProtectionSection({ settings, onChange }: SectionProps) {
             <div key={group.title}>
               <p className="shield-category-group-title">
                 {group.title}
-                <span className="ml-1.5 font-normal tabular-nums text-slate-500">
-                  · {group.categories.length}
-                </span>
+                <span className="ml-1.5 tabular-nums opacity-70">{group.categories.length}</span>
               </p>
               <div className="space-y-2">
                 {group.categories.map((category) => (

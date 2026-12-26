@@ -27,28 +27,33 @@ const BADGE_TONES = {
 
 export function SectionHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <header className="mb-6">
-      <h1 className="text-xl font-semibold tracking-tight text-slate-50">{title}</h1>
-      <p className="mt-1 text-sm text-semantic-muted">{subtitle}</p>
+    <header className="mb-7">
+      <h1 className="shield-page-title">{title}</h1>
+      <p className="shield-page-subtitle">{subtitle}</p>
     </header>
   );
 }
 
 export function ShieldCard({
   title,
+  subtitle,
   children,
   className = "",
   headerRight,
 }: {
   title: string;
+  subtitle?: string;
   children: ReactNode;
   className?: string;
   headerRight?: ReactNode;
 }) {
   return (
     <section className={`shield-card ${className}`}>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="shield-card-title">{title}</h2>
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="shield-card-title">{title}</h2>
+          {subtitle ? <p className="shield-card-subtitle">{subtitle}</p> : null}
+        </div>
         {headerRight}
       </div>
       {children}
@@ -128,10 +133,10 @@ export function ShieldToggle({
   helper?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div>
+    <div className="flex items-center justify-between gap-6">
+      <div className="min-w-0">
         <p className="shield-field-label">{label}</p>
-        {helper ? <p className="shield-helper mt-1">{helper}</p> : null}
+        {helper ? <p className="shield-helper mt-0.5">{helper}</p> : null}
       </div>
       <Switch on={on} onChange={onChange} label={label} />
     </div>
@@ -160,8 +165,11 @@ export function ShieldCategoryToggle({
   onChange: (on: boolean) => void;
 }) {
   return (
-    <div className="shield-toggle-row">
-      <CategoryBadge category={category}>{label}</CategoryBadge>
+    <div className="shield-toggle-row" data-on={on ? "true" : "false"}>
+      <span className="shield-toggle-row-label">
+        <span className={`shield-dot shield-dot-${categoryTone(category)}`} aria-hidden />
+        {label}
+      </span>
       <Switch on={on} onChange={onChange} label={label} />
     </div>
   );

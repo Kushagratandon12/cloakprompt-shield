@@ -51,11 +51,17 @@ yarn install
 yarn build
 ```
 
-Load in Chrome:
+**Chrome**
 
 1. Open `chrome://extensions`
 2. Enable **Developer mode**
 3. **Load unpacked** → select the `dist` directory
+
+**Firefox (128+)**
+
+1. `yarn firefox:run` after build, or open `about:debugging` → **Load Temporary Add-on** → `dist/manifest.json`
+
+Publishing both stores from one build: see [docs/BROWSERS.md](./docs/BROWSERS.md) and [docs/STORE_LISTING.md](./docs/STORE_LISTING.md).
 
 For live development:
 
