@@ -15,7 +15,7 @@ import {
 
 async function handleMessage(
   message: ExtensionMessage,
-  sender: chrome.runtime.MessageSender, // Chromium + Firefox typings
+  sender: chrome.runtime.MessageSender,
 ): Promise<MessageResponse> {
   switch (message.type) {
     case "PING":
@@ -83,7 +83,5 @@ ext.runtime.onMessage.addListener((raw, sender, sendResponse) => {
 if (ext.sidePanel?.setPanelBehavior) {
   void ext.sidePanel
     .setPanelBehavior({ openPanelOnActionClick: false })
-    .catch(() => {
-      /* Optional: Chromium side panel API */
-    });
+    .catch(() => {});
 }

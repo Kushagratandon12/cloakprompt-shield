@@ -37,7 +37,6 @@ export function applyAppearanceMode(mode: AppearanceMode, animate = false): Reso
   return resolved;
 }
 
-/** Synchronous flash-free boot from last known preference. */
 export function bootstrapThemeFromCache(): void {
   try {
     const cached = localStorage.getItem(CACHE_KEY) as AppearanceMode | null;

@@ -1,16 +1,17 @@
 import path from "node:path";
 import { crx } from "@crxjs/vite-plugin";
-import react from "@vitejs/plugin-react";
+import preact from "@preact/preset-vite";
 import { defineConfig } from "vite";
 import manifest from "./manifest.json";
 
 export default defineConfig({
   root: __dirname,
-  // Extension pages resolve assets from the package root, not site-origin "/".
   base: "./",
-  plugins: [react(), crx({ manifest })],
+  plugins: [preact(), crx({ manifest: manifest as import("@crxjs/vite-plugin").ManifestV3Export })],
   resolve: {
     alias: {
+      react: "preact/compat",
+      "react-dom": "preact/compat",
       "@cloakprompt/detection-engine": path.resolve(
         __dirname,
         "../packages/detection-engine/src/index.ts",

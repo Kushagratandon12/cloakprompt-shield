@@ -57,11 +57,11 @@ yarn build
 2. Enable **Developer mode**
 3. **Load unpacked** → select the `dist` directory
 
-**Firefox (128+)**
+**Firefox (140+)**
 
 1. `yarn firefox:run` after build, or open `about:debugging` → **Load Temporary Add-on** → `dist/manifest.json`
 
-Publishing both stores from one build: see [docs/BROWSERS.md](./docs/BROWSERS.md) and [docs/STORE_LISTING.md](./docs/STORE_LISTING.md).
+Publishing on AMO: [docs/firefox.md](./docs/firefox.md). Store screenshots: `yarn screenshots` → `store-assets/screenshots/`.
 
 For live development:
 
@@ -87,10 +87,6 @@ See [SECURITY.md](./SECURITY.md) and [PRIVACY.md](./PRIVACY.md).
 - If the prompt surface cannot be found, a visible warning is shown — **do not rely on interception alone** for high-risk data
 - Document upload scanning is architecture-only in this MVP (text prompts first)
 - Claude host is configured but adapter is not shipped yet
-
-## Screenshots
-
-<!-- TODO: add popup, review modal, and options screenshots -->
 
 ## Roadmap
 

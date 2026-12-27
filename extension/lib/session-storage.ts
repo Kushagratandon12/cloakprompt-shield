@@ -2,7 +2,6 @@ import { ext } from "./extension-api";
 
 const SESSION_PREFIX = "__cps_session__";
 
-/** Namespaced session keys (Firefox may lack `storage.session` on older builds). */
 export async function sessionGet<T extends string>(
   keys: T | T[],
 ): Promise<Record<T, unknown>> {

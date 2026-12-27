@@ -59,10 +59,18 @@
       ]
     }
   ],
+  "sidebar_action": {
+    "default_panel": "sidepanel/index.html",
+    "default_title": "CloakPrompt Shield",
+    "open_at_install": false
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "cloakprompt-shield@kushagratandon12",
-      "strict_min_version": "128.0"
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   }
 }
